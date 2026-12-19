@@ -1,0 +1,50 @@
+CONTROL CENTRE - FRIENDS SERVER SETUP (about 10 minutes, once)
+
+You host ONE small server. You and your friends all connect to it from the app.
+No Google, no email: everyone just makes a username + password inside the app.
+
+1) DATABASE (free)
+   mongodb.com/atlas -> free M0 cluster -> add a database user (username + password)
+   -> Network Access: allow 0.0.0.0/0
+   -> Connect -> Drivers -> copy the connection string (mongodb+srv://...).
+   Put your real password in place of <password> (avoid special characters in it).
+
+2) HOST THE SERVER (free)
+   Put the "server" folder in a GitHub repo.
+   render.com -> New -> Web Service -> pick that repo (Root Directory: server)
+   Build command:  pip install -r requirements.txt
+   Start command:  uvicorn app:app --host 0.0.0.0 --port $PORT
+   Environment variable (only one):
+       MONGODB_URI = <the connection string from step 1>
+   Open https://YOUR-APP.onrender.com/health  -> should show {"ok":true}
+   (Free plans sleep when idle; the first sign-in after a nap can take ~1 minute.)
+
+3) THE APP (each person, each PC)
+   Run setup.bat once (it builds and starts the app).
+   Click the pill -> People tab -> "Sign in / Create account".
+   Paste the server address (https://YOUR-APP.onrender.com), type a username and password,
+   click "Create account". (Next time use "Sign in".)
+   Tip: put the address in social_config.json before sending the zip to a friend,
+   then the box is already filled in for them.
+
+4) LINK WITH A FRIEND
+   People tab -> "+ Invite" -> type their username.
+   They open People -> "Requests" -> Accept. Now you are linked:
+     - Money: they see your monthly spending summary (you can switch sharing off in Settings).
+     - Notes: send each other sticky notes.
+     - Whiteboard: opens a shared board. Anything either of you types shows up for the other
+       within about a second.
+
+TEST ON ONE PC (no database needed)
+   cd server
+   pip install -r requirements.txt
+   uvicorn app:app --port 8000
+   In the app use the server address  http://127.0.0.1:8000  (data is lost when the server stops).
+
+PRIVACY
+   Shared with linked friends: this month's totals, top categories, daily bars, limit progress
+   (and, only if you switch it on, received money, balance and savings).
+   Never individual expenses, notes you wrote in the expense box, or activity data.
+   Passwords are stored hashed (PBKDF2), never in plain text.
+   Unlinking removes the share, the notes and the whiteboard between you.
+   Settings -> Friends & sync -> Delete wipes your account.
